@@ -1,0 +1,65 @@
+# Hand Gesture Recognition Model
+# Task 04 - SkillCraft Technology Internship
+
+import numpy as np
+import matplotlib.pyplot as plt
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.utils import to_categorical
+
+# Creating a Small Sample Gesture Dataset (4 Gestures)
+# 0 = Fist, 1 = Palm, 2 = Thumb, 3 = OK Gesture
+
+n_samples = 50
+img_size = 32
+
+fist = np.random.rand(n_samples, img_size, img_size, 1)
+palm = np.random.rand(n_samples, img_size, img_size, 1)
+thumb = np.random.rand(n_samples, img_size, img_size, 1)
+ok_gesture = np.random.rand(n_samples, img_size, img_size, 1)
+
+X = np.vstack((fist, palm, thumb, ok_gesture))
+y = np.array([0]*n_samples + [1]*n_samples + [2]*n_samples + [3]*n_samples)
+
+# One-hot encoding
+y = to_categorical(y, 4)
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2)
+
+# CNN Model
+model = Sequential([
+    Conv2D(16, (3,3), activation='relu', input_shape=(img_size,img_size,1)),
+    MaxPooling2D(2,2),
+    Flatten(),
+    Dense(32, activation='relu'),
+    Dense(4, activation='softmax')
+])
+
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy'])
+
+# Train Model
+history = model.fit(X_train, y_train, epochs=10, validation_split=0.2)
+
+# Evaluate Model
+loss, acc = model.evaluate(X_test, y_test)
+print("\nModel Accuracy: {:.2f}%".format(acc*100))
+
+# Plot Training Progress
+plt.plot(history.history['accuracy'], label='Train Accuracy')
+plt.plot(history.history['val_accuracy'], label='Val Accuracy')
+plt.title("Model Accuracy")
+plt.xlabel("Epochs")
+plt.ylabel("Accuracy")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+# Test a random sample
+test_index = np.random.randint(0, len(X_test))
+pred = np.argmax(model.predict(X_test[test_index].reshape(1,img_size,img_size,1)))
+
+gestures = ["Fist", "Palm", "Thumb", "OK Gesture"]
+
+print("\nPredicted Gesture:", gestures[pred])
